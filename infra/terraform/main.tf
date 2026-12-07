@@ -21,6 +21,25 @@ variable "base_image" {
   default = "https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img"
 }
 
+locals {
+  gateway = "192.168.50.1"
+  vms = {
+    siem = {
+      ip      = "192.168.50.10"
+      memory  = 4096
+      vcpu    = 2
+      disk_gb = 30
+    }
+    target = {
+      ip      = "192.168.50.20"
+      memory  = 4096
+      vcpu    = 2
+      disk_gb = 30
+    }
+  }
+  ssh_pubkey = trimspace(file(pathexpand(var.ssh_public_key_path)))
+}
+
 resource "libvirt_pool" "lab" {
   name = "lab"
   type = "dir"
@@ -34,6 +53,9 @@ resource "libvirt_network" "lab" {
   dhcp {
     enabled = true
   }
+  dns {
+    enabled = true
+  }
 }
 
 resource "libvirt_volume" "base" {
@@ -43,35 +65,44 @@ resource "libvirt_volume" "base" {
   format = "qcow2"
 }
 
-resource "libvirt_volume" "test" {
-  name           = "test.qcow2"
+resource "libvirt_volume" "vm" {
+  for_each       = local.vms
+  name           = "${each.key}.qcow2"
   pool           = libvirt_pool.lab.name
   base_volume_id = libvirt_volume.base.id
-  size           = 21474836480
+  size           = each.value.disk_gb * 1024 * 1024 * 1024
 }
 
-resource "libvirt_cloudinit_disk" "test" {
-  name = "test-init.iso"
-  pool = libvirt_pool.lab.name
-  user_data = templatefile("${path.module}/cloud-init/user-data.yaml", {
-    hostname   = "lab-test"
-    ssh_pubkey = trimspace(file(pathexpand(var.ssh_public_key_path)))
+resource "libvirt_cloudinit_disk" "vm" {
+  for_each = local.vms
+  name     = "${each.key}-init.iso"
+  pool     = libvirt_pool.lab.name
+
+  user_data = templatefile("${path.module}/cloud-init/${each.key}.yaml", {
+    hostname   = each.key
+    ssh_pubkey = local.ssh_pubkey
+  })
+
+  network_config = templatefile("${path.module}/cloud-init/network.yaml", {
+    ip      = each.value.ip
+    gateway = local.gateway
   })
 }
 
-resource "libvirt_domain" "test" {
-  name      = "lab-test"
-  memory    = 2048
-  vcpu      = 2
-  cloudinit = libvirt_cloudinit_disk.test.id
+resource "libvirt_domain" "vm" {
+  for_each  = local.vms
+  name      = "lab-${each.key}"
+  memory    = each.value.memory
+  vcpu      = each.value.vcpu
+  cloudinit = libvirt_cloudinit_disk.vm[each.key].id
 
   network_interface {
     network_id     = libvirt_network.lab.id
-    wait_for_lease = true
+    wait_for_lease = false
   }
 
   disk {
-    volume_id = libvirt_volume.test.id
+    volume_id = libvirt_volume.vm[each.key].id
   }
 
   console {
@@ -81,6 +112,6 @@ resource "libvirt_domain" "test" {
   }
 }
 
-output "test_ip" {
-  value = libvirt_domain.test.network_interface[0].addresses[0]
+output "vm_ips" {
+  value = { for name, vm in local.vms : name => vm.ip }
 }
