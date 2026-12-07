@@ -24,7 +24,7 @@ variable "base_image" {
 resource "libvirt_pool" "lab" {
   name = "lab"
   type = "dir"
-  path = "/var/lib/libvirt/lab-pool"
+  path = pathexpand("~/lab-pool")
 }
 
 resource "libvirt_network" "lab" {
