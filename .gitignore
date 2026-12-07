@@ -1,0 +1,20 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+crash.log
+# Secrets
+.env
+*.pem
+*.key
+id_rsa*
+secrets/
+# LaTeX
+*.aux
+*.log
+*.out
+*.toc
+# Python
+__pycache__/
+.venv/
