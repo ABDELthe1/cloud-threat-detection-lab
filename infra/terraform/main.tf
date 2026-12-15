@@ -96,6 +96,12 @@ resource "libvirt_domain" "vm" {
   vcpu      = each.value.vcpu
   cloudinit = libvirt_cloudinit_disk.vm[each.key].id
 
+  # CPU de l'hote : le CPU virtuel par defaut (qemu64) est refuse par les
+  # images recentes (glibc exige x86-64-v2).
+  cpu {
+    mode = "host-passthrough"
+  }
+
   network_interface {
     network_id     = libvirt_network.lab.id
     wait_for_lease = false

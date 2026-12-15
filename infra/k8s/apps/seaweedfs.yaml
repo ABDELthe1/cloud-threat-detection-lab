@@ -1,0 +1,79 @@
+# SeaweedFS : stockage objet compatible S3 du laboratoire (namespace "app").
+# Remplace MinIO, dont les images ne sont plus distribuees publiquement.
+# Les cles viennent du Secret "s3-credentials" (access-key, secret-key), cree
+# sur la VM et jamais ecrit dans Git.
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: seaweedfs
+  namespace: app
+spec:
+  selector:
+    app: seaweedfs
+  ports:
+    - name: s3
+      port: 8333
+      targetPort: 8333
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: seaweedfs
+  namespace: app
+spec:
+  serviceName: seaweedfs
+  replicas: 1
+  selector:
+    matchLabels:
+      app: seaweedfs
+  template:
+    metadata:
+      labels:
+        app: seaweedfs
+    spec:
+      containers:
+        - name: seaweedfs
+          image: docker.io/chrislusf/seaweedfs:latest
+          args:
+            - server
+            - -dir=/data
+            - -s3
+            - -s3.port=8333
+            - -master.volumeSizeLimitMB=256
+            - -volume.max=8
+          ports:
+            - containerPort: 8333
+          env:
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: s3-credentials
+                  key: access-key
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: s3-credentials
+                  key: secret-key
+          resources:
+            requests:
+              memory: 256Mi
+              cpu: 100m
+            limits:
+              memory: 768Mi
+          readinessProbe:
+            tcpSocket:
+              port: 8333
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          volumeMounts:
+            - name: data
+              mountPath: /data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 5Gi

@@ -1,0 +1,44 @@
+# Test de fumee du stockage objet : cree un bucket, envoie puis relit un fichier.
+# Usage : kubectl apply -f s3-smoke-test.yaml ; kubectl -n app logs job/s3-smoke-test
+# Nettoyage : kubectl -n app delete job s3-smoke-test
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: s3-smoke-test
+  namespace: app
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: aws-cli
+          image: docker.io/amazon/aws-cli:latest
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+              E="--endpoint-url http://seaweedfs:8333"
+              echo "contenu de test" > /tmp/f.txt
+              aws $E s3 mb s3://smoke-test
+              aws $E s3 cp /tmp/f.txt s3://smoke-test/f.txt
+              aws $E s3 ls s3://smoke-test
+              aws $E s3 cp s3://smoke-test/f.txt -
+              aws $E s3 rm s3://smoke-test/f.txt
+              aws $E s3 rb s3://smoke-test
+              echo "S3 OK"
+          env:
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: s3-credentials
+                  key: access-key
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: s3-credentials
+                  key: secret-key
+            - name: AWS_DEFAULT_REGION
+              value: us-east-1
