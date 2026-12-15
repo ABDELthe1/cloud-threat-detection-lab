@@ -1,5 +1,4 @@
 # SeaweedFS : stockage objet compatible S3 du laboratoire (namespace "app").
-# Remplace MinIO, dont les images ne sont plus distribuees publiquement.
 # Les cles viennent du Secret "s3-credentials" (access-key, secret-key), cree
 # sur la VM et jamais ecrit dans Git.
 ---

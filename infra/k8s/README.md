@@ -4,7 +4,7 @@
 |---------|---------|
 | `rbac/rbac.yaml` | Namespaces `identities` et `app`, trois comptes de service (admin, dev, auditor) et leurs droits |
 | `apps/postgres.yaml` | PostgreSQL 16 (journalise connexions et DDL) |
-| `apps/seaweedfs.yaml` | Stockage objet compatible S3 (remplace MinIO, dont les images ne sont plus distribuees publiquement) |
+| `apps/seaweedfs.yaml` | Stockage objet compatible S3 |
 | `apps/s3-smoke-test.yaml` | Job de test : cree un bucket, envoie et relit un fichier |
 
 ## Secrets (jamais dans Git)
