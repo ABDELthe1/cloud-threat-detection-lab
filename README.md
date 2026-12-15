@@ -9,6 +9,22 @@ Structure : infra/terraform, detections/sigma, detections/pipeline, response/res
 Trait plein : déployé. Pointillés : prévu (le cadre du réseau `lab-net`, déjà déployé, fait exception).
 Source modifiable : `docs/architecture.excalidraw`.
 
+## Réseau
+
+`lab-net` : 192.168.50.0/24, NAT (pont `virbr2`). Passerelle et DNS : 192.168.50.1.
+Plan détaillé : `docs/reseau.excalidraw` (ouvrir sur excalidraw.com).
+
+| Flux | Port | État |
+|------|------|------|
+| Poste de l'hôte vers siem et target (SSH) | TCP 22 | déployé |
+| VM vers passerelle (DNS) | 53 | déployé |
+| VM vers Internet (paquets, images) | 80, 443 | déployé |
+| target vers siem (journaux, Loki) | TCP 3100 | prévu |
+| siem vers target (confinement) | TCP 22 | prévu |
+| siem vers Internet (GitHub, Telegram, AbuseIPDB, OTX) | TCP 443 | prévu |
+
+PostgreSQL et le stockage S3 sont internes au cluster k3s (ClusterIP).
+
 ## Laboratoire (Phase 1)
 
 | VM | Domaine libvirt | Adresse | Ressources | Installé par cloud-init |
