@@ -1,0 +1,74 @@
+# RBAC du laboratoire : trois identites (admin, developpeur, lecture seule)
+# representees par des comptes de service dans le namespace "identities".
+# Application : sudo k3s kubectl apply -f rbac.yaml
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: identities
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: app
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: admin
+  namespace: identities
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: dev
+  namespace: identities
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: auditor
+  namespace: identities
+---
+# Administrateur : tous les droits sur le cluster
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: lab-admin
+subjects:
+  - kind: ServiceAccount
+    name: admin
+    namespace: identities
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+---
+# Developpeur : lecture et ecriture dans le seul namespace "app"
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: lab-dev
+  namespace: app
+subjects:
+  - kind: ServiceAccount
+    name: dev
+    namespace: identities
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: edit
+---
+# Lecture seule : consultation de tout le cluster, sans les secrets
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: lab-auditor
+subjects:
+  - kind: ServiceAccount
+    name: auditor
+    namespace: identities
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view

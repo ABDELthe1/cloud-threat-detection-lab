@@ -7,6 +7,26 @@ users:
     shell: /bin/bash
     ssh_authorized_keys:
       - ${ssh_pubkey}
+  # Profil administrateur : sudo avec mot de passe (a definir apres le premier demarrage)
+  - name: sysadmin
+    groups: [sudo]
+    shell: /bin/bash
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ${ssh_pubkey}
+  # Profil developpeur : aucun droit d'administration
+  - name: dev
+    shell: /bin/bash
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ${ssh_pubkey}
+  # Profil lecture seule : lecture des journaux (groupe adm), pas de sudo
+  - name: auditor
+    groups: [adm]
+    shell: /bin/bash
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ${ssh_pubkey}
 package_update: true
 packages:
   - curl
