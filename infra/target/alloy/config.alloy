@@ -23,6 +23,16 @@ loki.source.journal "system" {
   }
 }
 
+// Audit de l'API k3s (politique : infra/target/k3s/audit-policy.yaml)
+loki.source.file "k3s_audit" {
+  targets = [{
+    __path__ = "/var/log/k3s-audit/audit.log",
+    job      = "k3s-audit",
+    host     = "target",
+  }]
+  forward_to = [loki.write.siem.receiver]
+}
+
 loki.write "siem" {
   endpoint {
     url = "http://192.168.50.10:3100/loki/api/v1/push"

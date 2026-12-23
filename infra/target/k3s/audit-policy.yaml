@@ -1,0 +1,41 @@
+# Politique d'audit de l'API k3s. La premiere regle qui correspond s'applique.
+# Niveau Metadata : qui, quoi, quand. Jamais le contenu (donc aucun secret journalise).
+apiVersion: audit.k8s.io/v1
+kind: Policy
+omitStages:
+  - RequestReceived
+rules:
+  # Bruit : sondes et decouverte de l'API
+  - level: None
+    nonResourceURLs: ["/healthz*", "/livez*", "/readyz*", "/version", "/openapi*", "/api", "/api/*", "/apis", "/apis/*"]
+  # Bruit : battements de coeur, evenements, verifications de jetons par les composants
+  - level: None
+    resources:
+      - group: coordination.k8s.io
+        resources: ["leases"]
+      - group: ""
+        resources: ["events"]
+      - group: events.k8s.io
+        resources: ["events"]
+      - group: authentication.k8s.io
+        resources: ["tokenreviews"]
+      - group: authorization.k8s.io
+        resources: ["subjectaccessreviews"]
+  # Bruit : composants internes du cluster
+  - level: None
+    users:
+      - system:apiserver
+      - system:kube-controller-manager
+      - system:kube-scheduler
+      - system:kube-proxy
+      - system:k3s-controller
+      - system:k3s-supervisor
+      - k3s-cloud-controller-manager
+  - level: None
+    userGroups: ["system:nodes"]
+  # Comptes de service systeme : seules les lectures sont ignorees
+  - level: None
+    userGroups: ["system:serviceaccounts:kube-system"]
+    verbs: ["get", "list", "watch"]
+  # Tout le reste : utilisateurs, comptes de service applicatifs, anonymes
+  - level: Metadata

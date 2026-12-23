@@ -1,0 +1,7 @@
+# Copie dans /etc/rancher/k3s/config.yaml.d/ : active l'audit de l'API
+kube-apiserver-arg:
+  - audit-policy-file=/etc/rancher/k3s/audit-policy.yaml
+  - audit-log-path=/var/log/k3s-audit/audit.log
+  - audit-log-maxsize=50
+  - audit-log-maxbackup=3
+  - audit-log-maxage=7

@@ -1,0 +1,108 @@
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: k3s-audit
+    folder: Detection
+    interval: 1m
+    rules:
+      - uid: k3s-secret-read
+        title: Lecture de secrets Kubernetes
+        condition: C
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels:
+          source: k3s-audit
+          severity: high
+          mitre: T1552.007
+        annotations:
+          summary: "{{ $labels.user }} a lu des secrets (namespace : {{ $labels.ns }})"
+        data:
+          - refId: A
+            relativeTimeRange: {from: 300, to: 0}
+            datasourceUid: loki
+            model:
+              refId: A
+              editorMode: code
+              queryType: instant
+              expr: >-
+                sum by (host, user, ns) (count_over_time({job="k3s-audit"}
+                | json verb="verb", user="user.username", as="impersonatedUser.username", res="objectRef.resource", ns="objectRef.namespace", code="responseStatus.code"
+                | res="secrets" | verb=~"get|list|watch" | code="200"
+                | label_format user=`{{ if .as }}{{ .as }} (via {{ .user }}){{ else }}{{ .user }}{{ end }}` [5m]))
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: {type: gt, params: [0]}
+
+      - uid: k3s-pod-exec
+        title: Commande executee dans un pod
+        condition: C
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels:
+          source: k3s-audit
+          severity: medium
+          mitre: T1609
+        annotations:
+          summary: "{{ $labels.user }} : exec dans {{ $labels.ns }}/{{ $labels.pod }}"
+        data:
+          - refId: A
+            relativeTimeRange: {from: 300, to: 0}
+            datasourceUid: loki
+            model:
+              refId: A
+              editorMode: code
+              queryType: instant
+              expr: >-
+                sum by (host, user, ns, pod) (count_over_time({job="k3s-audit"}
+                | json user="user.username", as="impersonatedUser.username", res="objectRef.resource", sub="objectRef.subresource", ns="objectRef.namespace", pod="objectRef.name"
+                | res="pods" | sub=~"exec|attach"
+                | label_format user=`{{ if .as }}{{ .as }} (via {{ .user }}){{ else }}{{ .user }}{{ end }}` [5m]))
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: {type: gt, params: [0]}
+
+      - uid: k3s-forbidden
+        title: Refus d'acces Kubernetes repetes
+        condition: C
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels:
+          source: k3s-audit
+          severity: medium
+          mitre: T1613
+        annotations:
+          summary: "{{ $labels.user }} : plus de 3 acces refuses en 5 minutes"
+        data:
+          - refId: A
+            relativeTimeRange: {from: 300, to: 0}
+            datasourceUid: loki
+            model:
+              refId: A
+              editorMode: code
+              queryType: instant
+              expr: >-
+                sum by (host, user) (count_over_time({job="k3s-audit"}
+                | json user="user.username", as="impersonatedUser.username", code="responseStatus.code"
+                | code=~"401|403"
+                | label_format user=`{{ if .as }}{{ .as }} (via {{ .user }}){{ else }}{{ .user }}{{ end }}` [5m]))
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: {type: gt, params: [3]}
