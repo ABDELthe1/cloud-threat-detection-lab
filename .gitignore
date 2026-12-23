@@ -3,18 +3,30 @@
 *.tfstate
 *.tfstate.*
 *.tfvars
+*.tfplan
 crash.log
+
 # Secrets
 .env
+.env.*
+!.env.example
 *.pem
 *.key
 id_rsa*
+id_ed25519*
 secrets/
-# LaTeX
+
+# LaTeX (fichiers temporaires)
 *.aux
 *.log
 *.out
 *.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
 # Rapport final (local uniquement, non publié)
 docs/rapport.*
 docs/chapters/
@@ -23,6 +35,7 @@ docs/Makefile
 docs/structure.tex
 docs/emsi.png
 docs/honoris.png
+
 # Python
 __pycache__/
 .venv/
