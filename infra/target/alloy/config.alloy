@@ -1,0 +1,30 @@
+// Alloy sur target : journal systemd (sshd, sudo, auditd...) -> Loki sur siem
+
+loki.relabel "journal" {
+  forward_to = []
+
+  rule {
+    source_labels = ["__journal__systemd_unit"]
+    target_label  = "unit"
+  }
+  rule {
+    source_labels = ["__journal_syslog_identifier"]
+    target_label  = "syslog_id"
+  }
+}
+
+loki.source.journal "system" {
+  forward_to    = [loki.write.siem.receiver]
+  relabel_rules = loki.relabel.journal.rules
+  max_age       = "12h"
+  labels        = {
+    job  = "journal",
+    host = "target",
+  }
+}
+
+loki.write "siem" {
+  endpoint {
+    url = "http://192.168.50.10:3100/loki/api/v1/push"
+  }
+}
