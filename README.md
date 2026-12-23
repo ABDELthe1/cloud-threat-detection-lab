@@ -4,10 +4,9 @@ Structure : infra/terraform, detections/sigma, detections/pipeline, response/res
 
 ## Architecture
 
-![Architecture de la plateforme](docs/architecture.png)
+![Architecture de la plateforme](docs/architecture-logos.png)
 
 Trait plein : déployé. Pointillés : prévu (le cadre du réseau `lab-net`, déjà déployé, fait exception).
-Source modifiable : `docs/architecture.excalidraw`.
 
 ## Réseau
 
