@@ -1,0 +1,10 @@
+# Faux positif : la sonde de sante de PostgreSQL lance pg_isready (script Perl)
+# toutes les 10 s, ce qui lit /etc/shadow. Exception limitee a cette commande exacte.
+- macro: user_known_read_sensitive_files_activities
+  condition: >
+    (container.image.repository = docker.io/library/postgres
+    and k8s.ns.name = app
+    and proc.exepath = /usr/bin/perl
+    and proc.cmdline = "pg_isready /usr/bin/pg_isready -U postgres")
+  override:
+    condition: replace

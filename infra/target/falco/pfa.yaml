@@ -1,0 +1,2 @@
+# Copie dans /etc/falco/config.d/ : alertes en JSON dans le journal, lues par Alloy
+json_output: true
