@@ -1,0 +1,24 @@
+title: Usage refuse de sudo
+id: 55e926fc-926f-5f93-974a-be95f4baf341
+status: test
+description: Un utilisateur sans droit a tente d'utiliser sudo
+author: Amine Touil, Abdellah Darkaoui
+date: 2026-12-28
+tags:
+    - attack.privilege-escalation
+    - attack.t1548.003
+logsource:
+    product: linux
+    service: sudo
+detection:
+    keywords:
+        - 'NOT in sudoers'
+        - 'command not allowed'
+        - 'incorrect password attempt'
+        - 'a password is required'
+    condition: keywords
+fields:
+    - host
+falsepositives:
+    - Erreur de mot de passe d'un administrateur
+level: medium

@@ -1,0 +1,39 @@
+title: Refus d'acces Kubernetes repetes (evenement)
+id: 96a1a010-7c45-5626-90b6-0466b7f87f56
+name: k8s_refus_repetes_evenement
+status: test
+description: Evenement unitaire compte par la correlation ci-dessous
+logsource:
+    product: kubernetes
+    service: audit
+detection:
+    selection:
+        responseStatus.code:
+            - 401
+            - 403
+    condition: selection
+level: informational
+---
+title: Refus d'acces Kubernetes repetes
+id: be0cef14-c579-54f1-8344-0ab5dc47e854
+status: test
+description: Plus de 3 requetes refusees par l'API en 5 minutes pour un meme compte
+author: Amine Touil, Abdellah Darkaoui
+date: 2026-12-28
+tags:
+    - attack.discovery
+    - attack.t1613
+correlation:
+    type: event_count
+    rules:
+        - k8s_refus_repetes_evenement
+    group-by:
+        - host
+        - user.username
+        - impersonatedUser.username
+    timespan: 5m
+    condition:
+        gt: 3
+falsepositives:
+    - Compte mal configure
+level: medium

@@ -1,0 +1,23 @@
+title: Lecture d'un fichier sensible
+id: af453fd8-2974-5394-8c95-a910555aa906
+status: test
+description: Un programme inattendu a lu un fichier comme /etc/shadow
+author: Amine Touil, Abdellah Darkaoui
+date: 2026-12-28
+tags:
+    - attack.credential-access
+    - attack.t1003.008
+logsource:
+    product: falco
+    service: falco
+detection:
+    selection:
+        rule|startswith: Read sensitive file
+    condition: selection
+fields:
+    - host
+    - output_fields.k8s.pod.name
+    - output_fields.proc.name
+falsepositives:
+    - Sonde pg_isready de PostgreSQL, exclue dans falco_rules.local.yaml sauf si Falco n'a pas encore le nom de l'image (vu au demarrage de la VM)
+level: high

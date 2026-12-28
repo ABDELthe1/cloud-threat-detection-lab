@@ -1,0 +1,29 @@
+title: Autre alerte Falco grave
+id: 05ca299d-aa05-5219-9dee-0d95e78b3ddc
+status: test
+description: Alerte Falco de priorite Warning ou plus, hors fichiers sensibles
+author: Amine Touil, Abdellah Darkaoui
+date: 2026-12-28
+tags:
+    - attack.execution
+logsource:
+    product: falco
+    service: falco
+detection:
+    selection:
+        priority:
+            - Emergency
+            - Alert
+            - Critical
+            - Error
+            - Warning
+    filtre:
+        rule|startswith: Read sensitive file
+    condition: selection and not filtre
+fields:
+    - host
+    - rule
+    - output_fields.k8s.pod.name
+falsepositives:
+    - Depend de la regle Falco, indiquee dans l'alerte
+level: high

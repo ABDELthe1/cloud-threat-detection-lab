@@ -1,0 +1,28 @@
+title: Commande executee dans un pod
+id: e3303c1a-5922-5269-b517-b331c4eb1e0e
+status: test
+description: Un compte a ouvert une session exec ou attach dans un pod
+author: Amine Touil, Abdellah Darkaoui
+date: 2026-12-28
+tags:
+    - attack.execution
+    - attack.t1609
+logsource:
+    product: kubernetes
+    service: audit
+detection:
+    selection:
+        objectRef.resource: pods
+        objectRef.subresource:
+            - exec
+            - attach
+    condition: selection
+fields:
+    - host
+    - user.username
+    - impersonatedUser.username
+    - objectRef.namespace
+    - objectRef.name
+falsepositives:
+    - Depannage par un administrateur
+level: medium

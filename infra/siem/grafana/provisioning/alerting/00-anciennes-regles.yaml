@@ -1,0 +1,14 @@
+# Supprime les regles ecrites a la main, remplacees par Sigma.
+# Lu en premier (ordre alphabetique) : Grafana refuse deux regles de meme titre.
+apiVersion: 1
+deleteRules:
+  - orgId: 1
+    uid: ssh-auth-failures
+  - orgId: 1
+    uid: falco-event
+  - orgId: 1
+    uid: k3s-secret-read
+  - orgId: 1
+    uid: k3s-pod-exec
+  - orgId: 1
+    uid: k3s-forbidden

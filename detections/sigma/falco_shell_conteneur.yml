@@ -1,0 +1,22 @@
+title: Shell interactif dans un conteneur
+id: f17eefd3-2da1-5e77-a68e-62b61efefdb9
+status: test
+description: Falco a vu un shell avec terminal dans un conteneur
+author: Amine Touil, Abdellah Darkaoui
+date: 2026-12-28
+tags:
+    - attack.execution
+    - attack.t1609
+logsource:
+    product: falco
+    service: falco
+detection:
+    selection:
+        rule: Terminal shell in container
+    condition: selection
+fields:
+    - host
+    - output_fields.k8s.pod.name
+falsepositives:
+    - Depannage par un administrateur
+level: high

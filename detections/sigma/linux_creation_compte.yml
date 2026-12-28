@@ -1,0 +1,21 @@
+title: Creation d'un compte local
+id: 733ca68a-f5e1-5b53-a747-47beacd6fd70
+status: test
+description: Un compte Linux a ete cree sur la machine
+author: Amine Touil, Abdellah Darkaoui
+date: 2026-12-28
+tags:
+    - attack.persistence
+    - attack.t1136.001
+logsource:
+    product: linux
+    service: auth
+detection:
+    keywords:
+        - 'new user:'
+    condition: keywords
+fields:
+    - host
+falsepositives:
+    - Installation d'un paquet qui cree un compte de service
+level: high

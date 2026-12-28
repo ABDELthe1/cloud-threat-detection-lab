@@ -1,0 +1,21 @@
+name: sigma
+on:
+  push:
+    paths: ["detections/**", "infra/siem/**", ".github/workflows/sigma.yml"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  regles:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r detections/requirements.txt
+      - run: python detections/pipeline/convertir.py --verifier
+      - run: |
+          docker run -d -p 3100:3100 -v "$PWD/infra/siem/loki-config.yaml:/etc/loki/config.yaml:ro" grafana/loki:3.4.2 -config.file=/etc/loki/config.yaml
+          for i in $(seq 60); do [ "$(curl -s localhost:3100/ready)" = ready ] && break; sleep 1; done
+          LOKI_URL=http://localhost:3100 pytest -q detections/tests

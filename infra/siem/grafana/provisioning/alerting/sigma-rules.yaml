@@ -1,0 +1,393 @@
+# Genere par detections/pipeline/convertir.py : ne pas modifier a la main
+apiVersion: 1
+groups:
+- orgId: 1
+  name: sigma
+  folder: Detection
+  interval: 1m
+  rules:
+  - uid: sigma-falco-alerte-grave
+    title: Autre alerte Falco grave
+    condition: C
+    for: 0s
+    noDataState: OK
+    execErrState: Error
+    labels:
+      severity: high
+      mitre: selon la regle
+      source: sigma
+    annotations:
+      summary: Alerte Falco de priorite Warning ou plus, hors fichiers sensibles
+      sigma_id: 05ca299d-aa05-5219-9dee-0d95e78b3ddc
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 300
+        to: 0
+      datasourceUid: loki
+      model:
+        refId: A
+        editorMode: code
+        queryType: instant
+        expr: sum by (host, rule, output_fields_k8s_pod_name) (count_over_time({job="journal", syslog_id="falco"} | json | (priority=~`(?i)^Emergency$` or priority=~`(?i)^Alert$` or priority=~`(?i)^Critical$` or priority=~`(?i)^Error$` or priority=~`(?i)^Warning$`) and rule!~`(?i)^Read\ sensitive\ file.*` | line_format "{{.host}} {{.rule}} {{.output_fields_k8s_pod_name}}" [5m])) > 0
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+  - uid: sigma-falco-fichier-sensible
+    title: Lecture d'un fichier sensible
+    condition: C
+    for: 0s
+    noDataState: OK
+    execErrState: Error
+    labels:
+      severity: high
+      mitre: T1003.008
+      source: sigma
+    annotations:
+      summary: Un programme inattendu a lu un fichier comme /etc/shadow
+      sigma_id: af453fd8-2974-5394-8c95-a910555aa906
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 300
+        to: 0
+      datasourceUid: loki
+      model:
+        refId: A
+        editorMode: code
+        queryType: instant
+        expr: sum by (host, output_fields_k8s_pod_name, output_fields_proc_name) (count_over_time({job="journal", syslog_id="falco"} | json | rule=~`(?i)^Read\ sensitive\ file.*` | line_format "{{.host}} {{.output_fields_k8s_pod_name}} {{.output_fields_proc_name}}" [5m])) > 0
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+  - uid: sigma-falco-shell-conteneur
+    title: Shell interactif dans un conteneur
+    condition: C
+    for: 0s
+    noDataState: OK
+    execErrState: Error
+    labels:
+      severity: high
+      mitre: T1609
+      source: sigma
+    annotations:
+      summary: Falco a vu un shell avec terminal dans un conteneur
+      sigma_id: f17eefd3-2da1-5e77-a68e-62b61efefdb9
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 300
+        to: 0
+      datasourceUid: loki
+      model:
+        refId: A
+        editorMode: code
+        queryType: instant
+        expr: sum by (host, output_fields_k8s_pod_name) (count_over_time({job="journal", syslog_id="falco"} | json | rule=~`(?i)^Terminal\ shell\ in\ container$` | line_format "{{.host}} {{.output_fields_k8s_pod_name}}" [5m])) > 0
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+  - uid: sigma-k8s-droits-cluster
+    title: Attribution de droits sur le cluster
+    condition: C
+    for: 0s
+    noDataState: OK
+    execErrState: Error
+    labels:
+      severity: high
+      mitre: T1098.006
+      source: sigma
+    annotations:
+      summary: Un role a ete cree, modifie ou attribue
+      sigma_id: 411779bb-ff8b-5e9f-a4a4-2b859fb08379
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 300
+        to: 0
+      datasourceUid: loki
+      model:
+        refId: A
+        editorMode: code
+        queryType: instant
+        expr: sum by (host, user_username, impersonatedUser_username, objectRef_name) (count_over_time({job="k3s-audit"} | json | (objectRef_resource=~`(?i)^clusterrolebindings$` or objectRef_resource=~`(?i)^rolebindings$` or objectRef_resource=~`(?i)^clusterroles$` or objectRef_resource=~`(?i)^roles$`) and (verb=~`(?i)^create$` or verb=~`(?i)^update$` or verb=~`(?i)^patch$`) and (responseStatus_code=200 or responseStatus_code=201) and user_username!~`(?i)^system:serviceaccount:kube\-system:.*` | line_format "{{.host}} {{.user_username}} {{.impersonatedUser_username}} {{.objectRef_name}}" [5m])) > 0
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+  - uid: sigma-k8s-exec-pod
+    title: Commande executee dans un pod
+    condition: C
+    for: 0s
+    noDataState: OK
+    execErrState: Error
+    labels:
+      severity: medium
+      mitre: T1609
+      source: sigma
+    annotations:
+      summary: Un compte a ouvert une session exec ou attach dans un pod
+      sigma_id: e3303c1a-5922-5269-b517-b331c4eb1e0e
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 300
+        to: 0
+      datasourceUid: loki
+      model:
+        refId: A
+        editorMode: code
+        queryType: instant
+        expr: sum by (host, user_username, impersonatedUser_username, objectRef_namespace, objectRef_name) (count_over_time({job="k3s-audit"} | json | objectRef_resource=~`(?i)^pods$` and (objectRef_subresource=~`(?i)^exec$` or objectRef_subresource=~`(?i)^attach$`) | line_format "{{.host}} {{.user_username}} {{.impersonatedUser_username}} {{.objectRef_namespace}} {{.objectRef_name}}" [5m])) > 0
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+  - uid: sigma-k8s-lecture-secrets
+    title: Lecture de secrets Kubernetes
+    condition: C
+    for: 0s
+    noDataState: OK
+    execErrState: Error
+    labels:
+      severity: high
+      mitre: T1552.007
+      source: sigma
+    annotations:
+      summary: Un compte a lu ou liste des secrets avec succes
+      sigma_id: 58bf188c-a49d-553b-b84b-5748f3592fa3
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 300
+        to: 0
+      datasourceUid: loki
+      model:
+        refId: A
+        editorMode: code
+        queryType: instant
+        expr: sum by (host, user_username, impersonatedUser_username, objectRef_namespace) (count_over_time({job="k3s-audit"} | json | objectRef_resource=~`(?i)^secrets$` and (verb=~`(?i)^get$` or verb=~`(?i)^list$` or verb=~`(?i)^watch$`) and responseStatus_code=200 | line_format "{{.host}} {{.user_username}} {{.impersonatedUser_username}} {{.objectRef_namespace}}" [5m])) > 0
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+  - uid: sigma-k8s-refus-repetes
+    title: Refus d'acces Kubernetes repetes
+    condition: C
+    for: 0s
+    noDataState: OK
+    execErrState: Error
+    labels:
+      severity: medium
+      mitre: T1613
+      source: sigma
+    annotations:
+      summary: Plus de 3 requetes refusees par l'API en 5 minutes pour un meme compte
+      sigma_id: be0cef14-c579-54f1-8344-0ab5dc47e854
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 300
+        to: 0
+      datasourceUid: loki
+      model:
+        refId: A
+        editorMode: code
+        queryType: instant
+        expr: sum by (host, user_username, impersonatedUser_username) (count_over_time({job="k3s-audit"} | json | responseStatus_code=401 or responseStatus_code=403 [5m])) > 3
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+  - uid: sigma-linux-arret-surveillance
+    title: Arret d'un outil de surveillance
+    condition: C
+    for: 0s
+    noDataState: OK
+    execErrState: Error
+    labels:
+      severity: high
+      mitre: T1562.001
+      source: sigma
+    annotations:
+      summary: Falco, Alloy ou auditd a ete arrete
+      sigma_id: a0db2fc5-1d4a-53e0-87ef-f5b295c8912e
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 300
+        to: 0
+      datasourceUid: loki
+      model:
+        refId: A
+        editorMode: code
+        queryType: instant
+        expr: sum by (host) (count_over_time({job="journal", syslog_id="systemd"} |~ `(?i)Stopping\ falco\-modern\-bpf\.service|Stopping\ alloy\.service|Stopping\ auditd\.service` | line_format "{{.host}}" [5m])) > 0
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+  - uid: sigma-linux-creation-compte
+    title: Creation d'un compte local
+    condition: C
+    for: 0s
+    noDataState: OK
+    execErrState: Error
+    labels:
+      severity: high
+      mitre: T1136.001
+      source: sigma
+    annotations:
+      summary: Un compte Linux a ete cree sur la machine
+      sigma_id: 733ca68a-f5e1-5b53-a747-47beacd6fd70
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 300
+        to: 0
+      datasourceUid: loki
+      model:
+        refId: A
+        editorMode: code
+        queryType: instant
+        expr: sum by (host) (count_over_time({job="journal", syslog_id=~"useradd|adduser"} |~ `(?i)new\ user:` | line_format "{{.host}}" [5m])) > 0
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+  - uid: sigma-linux-sudo-refuse
+    title: Usage refuse de sudo
+    condition: C
+    for: 0s
+    noDataState: OK
+    execErrState: Error
+    labels:
+      severity: medium
+      mitre: T1548.003
+      source: sigma
+    annotations:
+      summary: Un utilisateur sans droit a tente d'utiliser sudo
+      sigma_id: 55e926fc-926f-5f93-974a-be95f4baf341
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 300
+        to: 0
+      datasourceUid: loki
+      model:
+        refId: A
+        editorMode: code
+        queryType: instant
+        expr: sum by (host) (count_over_time({job="journal", syslog_id="sudo"} |~ `(?i)NOT\ in\ sudoers|command\ not\ allowed|incorrect\ password\ attempt|a\ password\ is\ required` | line_format "{{.host}}" [5m])) > 0
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+  - uid: sigma-ssh-force-brute
+    title: Force brute SSH
+    condition: C
+    for: 0s
+    noDataState: OK
+    execErrState: Error
+    labels:
+      severity: high
+      mitre: T1110
+      source: sigma
+    annotations:
+      summary: Plus de 3 echecs d'authentification SSH en 5 minutes
+      sigma_id: 1a9f74cb-f2fc-5947-a20c-8c942c5a40af
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 300
+        to: 0
+      datasourceUid: loki
+      model:
+        refId: A
+        editorMode: code
+        queryType: instant
+        expr: sum by (host) (count_over_time({job="journal", unit="ssh.service"} |~ `(?i)Failed\ password|Invalid\ user|Connection\ closed\ by\ authenticating\ user|Connection\ reset\ by\ authenticating\ user` [5m])) > 3
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0

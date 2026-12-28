@@ -1,0 +1,4 @@
+pysigma==2.5.0
+pysigma-backend-loki==0.17.0
+PyYAML==6.0.5
+pytest==9.2.0

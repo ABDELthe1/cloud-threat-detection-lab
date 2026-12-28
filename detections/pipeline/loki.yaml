@@ -1,0 +1,52 @@
+# Relie chaque source Sigma aux labels Loki poses par Alloy (infra/target/alloy/config.alloy)
+name: PFA - sources Loki
+priority: 20
+transformations:
+  - id: sshd
+    type: set_custom_attribute
+    attribute: logsource_loki_selection
+    value: '{job="journal", unit="ssh.service"}'
+    rule_conditions:
+      - {type: logsource, product: linux, service: sshd}
+  - id: sudo
+    type: set_custom_attribute
+    attribute: logsource_loki_selection
+    value: '{job="journal", syslog_id="sudo"}'
+    rule_conditions:
+      - {type: logsource, product: linux, service: sudo}
+  - id: auth
+    type: set_custom_attribute
+    attribute: logsource_loki_selection
+    value: '{job="journal", syslog_id=~"useradd|adduser"}'
+    rule_conditions:
+      - {type: logsource, product: linux, service: auth}
+  - id: systemd
+    type: set_custom_attribute
+    attribute: logsource_loki_selection
+    value: '{job="journal", syslog_id="systemd"}'
+    rule_conditions:
+      - {type: logsource, product: linux, service: syslog}
+  - id: falco
+    type: set_custom_attribute
+    attribute: logsource_loki_selection
+    value: '{job="journal", syslog_id="falco"}'
+    rule_conditions:
+      - {type: logsource, product: falco, service: falco}
+  - id: k3s
+    type: set_custom_attribute
+    attribute: logsource_loki_selection
+    value: '{job="k3s-audit"}'
+    rule_conditions:
+      - {type: logsource, product: kubernetes, service: audit}
+  - id: json_falco
+    type: set_custom_attribute
+    attribute: loki_parser
+    value: json
+    rule_conditions:
+      - {type: logsource, product: falco, service: falco}
+  - id: json_kubernetes
+    type: set_custom_attribute
+    attribute: loki_parser
+    value: json
+    rule_conditions:
+      - {type: logsource, product: kubernetes, service: audit}

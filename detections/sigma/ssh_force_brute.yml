@@ -1,0 +1,38 @@
+title: Force brute SSH (evenement)
+id: 82b98382-82ba-5f12-90cf-2f5d292b9a4e
+name: ssh_force_brute_evenement
+status: test
+description: Evenement unitaire compte par la correlation ci-dessous
+logsource:
+    product: linux
+    service: sshd
+detection:
+    keywords:
+        - 'Failed password'
+        - 'Invalid user'
+        - 'Connection closed by authenticating user'
+        - 'Connection reset by authenticating user'
+    condition: keywords
+level: informational
+---
+title: Force brute SSH
+id: 1a9f74cb-f2fc-5947-a20c-8c942c5a40af
+status: test
+description: Plus de 3 echecs d'authentification SSH en 5 minutes
+author: Amine Touil, Abdellah Darkaoui
+date: 2026-12-28
+tags:
+    - attack.credential-access
+    - attack.t1110
+correlation:
+    type: event_count
+    rules:
+        - ssh_force_brute_evenement
+    group-by:
+        - host
+    timespan: 5m
+    condition:
+        gt: 3
+falsepositives:
+    - Utilisateur qui se trompe de cle ou de compte
+level: high

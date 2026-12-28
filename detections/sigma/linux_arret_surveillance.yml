@@ -1,0 +1,23 @@
+title: Arret d'un outil de surveillance
+id: a0db2fc5-1d4a-53e0-87ef-f5b295c8912e
+status: test
+description: Falco, Alloy ou auditd a ete arrete
+author: Amine Touil, Abdellah Darkaoui
+date: 2026-12-28
+tags:
+    - attack.defense-evasion
+    - attack.t1562.001
+logsource:
+    product: linux
+    service: syslog
+detection:
+    keywords:
+        - 'Stopping falco-modern-bpf.service'
+        - 'Stopping alloy.service'
+        - 'Stopping auditd.service'
+    condition: keywords
+fields:
+    - host
+falsepositives:
+    - Mise a jour ou redemarrage volontaire du service
+level: high
