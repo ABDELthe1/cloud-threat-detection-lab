@@ -1,17 +1,17 @@
 # PFA Cloud - Supervision et détection des menaces (laboratoire local)
 
-Structure : infra/terraform, detections/sigma, detections/pipeline, response/responder, attacks, evidence, docs.
+Structure : infra/terraform, detections/sigma, detections/pipeline, response/responder, attacks, evidence.
 
 ## Architecture
 
-![Architecture de la plateforme](docs/architecture-logos.png)
+![Architecture de la plateforme](assets/architecture.png)
 
 Trait plein : déployé. Pointillés : prévu (le cadre du réseau `lab-net`, déjà déployé, fait exception).
 
 ## Réseau
 
 `lab-net` : 192.168.50.0/24, NAT (pont `virbr2`). Passerelle et DNS : 192.168.50.1.
-Plan détaillé : `docs/reseau.excalidraw` (ouvrir sur excalidraw.com).
+Plan détaillé : `assets/reseau.excalidraw` (ouvrir sur excalidraw.com).
 
 | Flux | Port | État |
 |------|------|------|

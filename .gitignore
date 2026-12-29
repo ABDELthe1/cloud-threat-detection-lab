@@ -27,14 +27,8 @@ secrets/
 *.fdb_latexmk
 *.synctex.gz
 
-# Rapport final (local uniquement, non publié)
-docs/rapport.*
-docs/chapters/
-docs/listings-style.tex
-docs/Makefile
-docs/structure.tex
-docs/emsi.png
-docs/honoris.png
+# Documents locaux
+docs/
 
 # Python
 __pycache__/
