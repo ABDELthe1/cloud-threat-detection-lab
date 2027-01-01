@@ -1,0 +1,16 @@
+[
+  {
+    "scenario": 9,
+    "nom": "Arret de l'agent de collecte",
+    "technique": "T1685",
+    "debut": "2027-01-01T13:54:41+00:00",
+    "detecte": true,
+    "delai_s": 529.7,
+    "alertes": {
+      "Plus aucun journal recu": {
+        "grafana": 519.1,
+        "telegram": 529.7
+      }
+    }
+  }
+]

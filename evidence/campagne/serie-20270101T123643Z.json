@@ -1,0 +1,122 @@
+[
+  {
+    "scenario": 1,
+    "nom": "Force brute SSH",
+    "technique": "T1110",
+    "debut": "2027-01-01T12:36:43+00:00",
+    "detecte": true,
+    "delai_s": 76.8,
+    "alertes": {
+      "Force brute SSH": {
+        "grafana": 66.3,
+        "telegram": 76.8
+      }
+    }
+  },
+  {
+    "scenario": 2,
+    "nom": "Creation d'un compte de porte derobee",
+    "technique": "T1136.001",
+    "debut": "2027-01-01T12:40:00+00:00",
+    "detecte": true,
+    "delai_s": 57.4,
+    "alertes": {
+      "Creation d'un compte local": {
+        "grafana": 46.8,
+        "telegram": 57.4
+      }
+    }
+  },
+  {
+    "scenario": 3,
+    "nom": "Usage refuse de sudo",
+    "technique": "T1548.003",
+    "debut": "2027-01-01T12:40:58+00:00",
+    "detecte": true,
+    "delai_s": 60.7,
+    "alertes": {
+      "Usage refuse de sudo": {
+        "grafana": 50.2,
+        "telegram": 60.7
+      }
+    }
+  },
+  {
+    "scenario": 4,
+    "nom": "Shell interactif dans un conteneur",
+    "technique": "T1609",
+    "debut": "2027-01-01T12:41:58+00:00",
+    "detecte": true,
+    "delai_s": 53.8,
+    "alertes": {
+      "Shell interactif dans un conteneur": {
+        "grafana": 43.4,
+        "telegram": 53.8
+      },
+      "Commande executee dans un pod": {
+        "grafana": 45.5,
+        "telegram": 53.8
+      }
+    }
+  },
+  {
+    "scenario": 5,
+    "nom": "Lecture de /etc/shadow",
+    "technique": "T1003.008",
+    "debut": "2027-01-01T12:43:03+00:00",
+    "detecte": true,
+    "delai_s": 48.2,
+    "alertes": {
+      "Lecture d'un fichier sensible": {
+        "grafana": 37.6,
+        "telegram": 48.2
+      }
+    }
+  },
+  {
+    "scenario": 6,
+    "nom": "Enumeration de l'API, puis lecture de secrets",
+    "technique": "T1613, T1552.007",
+    "debut": "2027-01-01T12:43:51+00:00",
+    "detecte": true,
+    "delai_s": 63.9,
+    "alertes": {
+      "Refus d'acces Kubernetes repetes": {
+        "grafana": 54.5,
+        "telegram": 63.9
+      },
+      "Lecture de secrets Kubernetes": {
+        "grafana": 53.5,
+        "telegram": 63.9
+      }
+    }
+  },
+  {
+    "scenario": 7,
+    "nom": "Attribution de droits d'administration",
+    "technique": "T1098.006",
+    "debut": "2027-01-01T12:44:55+00:00",
+    "detecte": true,
+    "delai_s": 58.2,
+    "alertes": {
+      "Attribution de droits sur le cluster": {
+        "grafana": 47.7,
+        "telegram": 58.2
+      }
+    }
+  },
+  {
+    "scenario": 8,
+    "nom": "Arret d'un outil de surveillance",
+    "technique": "T1685",
+    "debut": "2027-01-01T12:45:53+00:00",
+    "detecte": true,
+    "delai_s": 63.7,
+    "alertes": {
+      "Arret d'un outil de surveillance": {
+        "grafana": 53.1,
+        "telegram": 63.7
+      }
+    }
+  }
+]

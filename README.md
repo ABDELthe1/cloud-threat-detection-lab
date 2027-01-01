@@ -20,7 +20,7 @@ Plan détaillé : `assets/reseau.excalidraw` (ouvrir sur excalidraw.com).
 | VM vers Internet (paquets, images) | 80, 443 | déployé |
 | target vers siem (journaux, Loki) | TCP 3100 | déployé |
 | Poste de l'hôte vers siem (Grafana) | TCP 3000 | déployé |
-| siem vers target (confinement) | TCP 22 | prêt, à déployer |
+| siem vers target (confinement) | TCP 22 | déployé |
 | siem vers Internet (Telegram) | TCP 443 | déployé |
 | siem vers Internet (GitHub, AbuseIPDB, OTX) | TCP 443 | prévu |
 
