@@ -20,7 +20,7 @@ Plan détaillé : `assets/reseau.excalidraw` (ouvrir sur excalidraw.com).
 | VM vers Internet (paquets, images) | 80, 443 | déployé |
 | target vers siem (journaux, Loki) | TCP 3100 | déployé |
 | Poste de l'hôte vers siem (Grafana) | TCP 3000 | déployé |
-| siem vers target (confinement) | TCP 22 | prévu |
+| siem vers target (confinement) | TCP 22 | prêt, à déployer |
 | siem vers Internet (Telegram) | TCP 443 | déployé |
 | siem vers Internet (GitHub, AbuseIPDB, OTX) | TCP 443 | prévu |
 
@@ -63,6 +63,13 @@ Après une recréation des VM, effacer les anciennes clés d'hôte :
 (`virsh -c qemu:///system net-dumpxml lab-net` ne doit pas contenir `<dns enable='no'/>`).
 Le bloc `dns { enabled = true }` de `main.tf` est nécessaire. cloud-init ne s'exécutant
 qu'au premier démarrage, recréer les VM après correction.
+
+## Détection, attaques et réponse
+
+- Règles Sigma et alertes : `detections/README.md`
+- Campagne d'attaques et faux positifs : `attacks/README.md`
+- Playbooks de réponse : `response/README.md`
+- Tableau de bord Grafana : dossier Detection, « PFA - Supervision »
 
 ## Secrets
 
