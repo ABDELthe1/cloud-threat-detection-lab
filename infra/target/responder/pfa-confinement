@@ -1,0 +1,122 @@
+#!/usr/bin/python3 -I
+"""Actions de confinement autorisees sur target, lancees par le compte "responder" via sudo.
+
+Seules les actions de la table ACTIONS existent, et chaque argument est verifie ici,
+meme si le service de reponse l'a deja fait : une machine siem compromise ne peut rien de plus.
+"""
+import ipaddress
+import json
+import re
+import subprocess
+import sys
+
+PROTEGEES = [ipaddress.ip_network(r) for r in ("127.0.0.0/8", "192.168.50.1/32", "192.168.50.10/32", "192.168.50.20/32")]
+NOM = re.compile(r"[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?")
+ESPACES = ("app",)            # espaces de noms ou l'isolement est permis
+ETIQUETTE = "pfa-isole"
+ENSEMBLE = ("inet", "pfa", "bloques")
+TABLE = """
+table inet pfa {
+  set bloques { type ipv4_addr; flags timeout; }
+  chain entree { type filter hook prerouting priority -300; policy accept; ip saddr @bloques drop; }
+}
+"""
+
+
+def lancer(*commande, entree=None, tolerer=False):
+    fini = subprocess.run(commande, input=entree, capture_output=True, encoding="utf-8",
+                          errors="replace", timeout=45, check=False)
+    if fini.returncode and not tolerer:
+        raise RuntimeError(f"{commande[0]} : {fini.stderr.strip()[-200:]}")
+    return fini
+
+
+def kubectl(*arguments, **options):
+    return lancer("/usr/local/bin/k3s", "kubectl", *arguments, **options)
+
+
+def adresse(texte):
+    ip = ipaddress.IPv4Address(texte)
+    if any(ip in reseau for reseau in PROTEGEES):
+        raise ValueError("adresse protegee")
+    return str(ip)
+
+
+def pod_valide(espace, pod):
+    if espace not in ESPACES or not NOM.fullmatch(pod):
+        raise ValueError("pod refuse")
+
+
+def bloquer(ip, minutes):
+    ip, minutes = adresse(ip), int(minutes)
+    if not 1 <= minutes <= 1440:
+        raise ValueError("duree refusee")
+    if lancer("nft", "list", "table", "inet", "pfa", tolerer=True).returncode:
+        lancer("nft", "-f", "-", entree=TABLE)
+    # Retire d'abord l'adresse : nft ne prolonge pas la duree d'un element deja present
+    lancer("nft", "delete", "element", *ENSEMBLE, f"{{ {ip} }}", tolerer=True)
+    lancer("nft", "add", "element", *ENSEMBLE, f"{{ {ip} timeout {minutes}m }}")
+    return {"bloquee": ip, "minutes": minutes}
+
+
+def debloquer(ip):
+    lancer("nft", "delete", "element", *ENSEMBLE, f"{{ {adresse(ip)} }}")
+    return {"debloquee": ip}
+
+
+def etat_pod(espace, pod):
+    pod_valide(espace, pod)
+    d = json.loads(kubectl("get", "pod", "-n", espace, pod, "-o", "json").stdout)
+    return {
+        "pod": pod, "espace": espace, "uid": d["metadata"]["uid"], "compte": d["spec"].get("serviceAccountName"),
+        "ip": d["status"].get("podIP"), "debut": d["status"].get("startTime"),
+        "conteneurs": [{"nom": c["name"], "image": c["image"], "image_id": c["imageID"], "redemarrages": c["restartCount"]}
+                       for c in d["status"].get("containerStatuses", [])],
+        "journaux": kubectl("logs", "-n", espace, pod, "--all-containers", "--tail=100", tolerer=True).stdout,
+    }
+
+
+def isoler(espace, pod):
+    pod_valide(espace, pod)
+    regle = {"apiVersion": "networking.k8s.io/v1", "kind": "NetworkPolicy",
+             "metadata": {"name": "pfa-isolement", "namespace": espace},
+             "spec": {"podSelector": {"matchLabels": {ETIQUETTE: "oui"}}, "policyTypes": ["Ingress", "Egress"]}}
+    kubectl("apply", "-f", "-", entree=json.dumps(regle))
+    kubectl("label", "pod", "-n", espace, pod, f"{ETIQUETTE}=oui", "--overwrite")
+    return {"isole": f"{espace}/{pod}"}
+
+
+def liberer(espace, pod):
+    pod_valide(espace, pod)
+    kubectl("label", "pod", "-n", espace, pod, f"{ETIQUETTE}-")
+    return {"libere": f"{espace}/{pod}"}
+
+
+def etat():
+    table = lancer("nft", "-j", "list", "set", *ENSEMBLE, tolerer=True)
+    objets = [] if table.returncode else json.loads(table.stdout)["nftables"]
+    elements = [e["elem"] for o in objets for e in o.get("set", {}).get("elem", [])]
+    pods = json.loads(kubectl("get", "pods", "-A", "-l", f"{ETIQUETTE}=oui", "-o", "json").stdout)["items"]
+    return {"bloquees": [{"ip": e["val"], "reste_s": e["expires"]} for e in elements],
+            "isoles": [f"{p['metadata']['namespace']}/{p['metadata']['name']}" for p in pods]}
+
+
+ACTIONS = {"bloquer": (bloquer, 2), "debloquer": (debloquer, 1), "etat-pod": (etat_pod, 2),
+           "isoler": (isoler, 2), "liberer": (liberer, 2), "etat": (etat, 0)}
+
+
+def main(arguments):
+    action, nombre = ACTIONS.get(arguments[0], (None, 0)) if arguments else (None, 0)
+    if action is None or len(arguments) - 1 != nombre:
+        print("action refusee", file=sys.stderr)
+        return 2
+    try:
+        print(json.dumps(action(*arguments[1:]), ensure_ascii=False))
+    except (ValueError, RuntimeError, OSError, subprocess.TimeoutExpired) as erreur:
+        print(erreur, file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

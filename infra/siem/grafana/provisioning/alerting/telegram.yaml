@@ -11,6 +11,17 @@ contactPoints:
           # L'espace finale est voulue : sans elle Grafana convertit l'identifiant
           # en nombre et refuse de demarrer (chatid doit etre une chaine)
           chatid: "$TELEGRAM_CHAT_ID "
+  - orgId: 1
+    name: responder
+    receivers:
+      - uid: responder
+        type: webhook
+        disableResolveMessage: true
+        settings:
+          url: http://responder:8080/alertes
+          httpMethod: POST
+          authorization_scheme: Bearer
+          authorization_credentials: $RESPONDER_TOKEN
 
 policies:
   - orgId: 1
@@ -19,3 +30,10 @@ policies:
     group_wait: 10s
     group_interval: 1m
     repeat_interval: 4h
+    routes:
+      # Les deux alertes qui ont un playbook partent aussi vers le service de reponse
+      - receiver: responder
+        object_matchers:
+          - [alertname, "=~", "Force brute SSH|Shell interactif dans un conteneur"]
+        continue: true
+      - receiver: telegram

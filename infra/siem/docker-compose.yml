@@ -20,11 +20,32 @@ services:
       GF_SERVER_ROOT_URL: http://192.168.50.10:3000
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:?definir dans .env}
       TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:?definir dans .env}
+      RESPONDER_TOKEN: ${RESPONDER_TOKEN:?definir dans .env}
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - grafana-data:/var/lib/grafana
     depends_on:
       - loki
+    restart: unless-stopped
+
+  # Reponse automatique : aucun port publie, seul Grafana l'atteint par le reseau de Compose
+  responder:
+    build: ${RESPONDER_DIR:-./responder}
+    environment:
+      RESPONDER_TOKEN: ${RESPONDER_TOKEN:?definir dans .env}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:?definir dans .env}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:?definir dans .env}
+      # Facultatif : sans jeton, le ticket reste un fichier local
+      GITHUB_REPO: ${GITHUB_REPO:-}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      BLOCK_MINUTES: ${BLOCK_MINUTES:-15}
+    volumes:
+      - ./secrets:/secrets:ro
+      - ./incidents:/data
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     restart: unless-stopped
 
 volumes:

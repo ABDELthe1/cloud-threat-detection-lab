@@ -1,0 +1,2 @@
+# Copie dans /etc/sudoers.d/pfa-responder (mode 440) : une seule commande permise
+responder ALL=(root) NOPASSWD: /usr/local/sbin/pfa-confinement
