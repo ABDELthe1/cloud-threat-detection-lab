@@ -29,7 +29,7 @@ Sur siem, créer la clé (sans phrase de passe, lisible par le seul compte `lab`
     cd ~/siem && mkdir -p secrets incidents && chmod 700 secrets
     ssh-keygen -t ed25519 -N '' -C responder@siem -f secrets/responder_ed25519
     ssh-keyscan -t ed25519 192.168.50.20 > secrets/known_hosts
-    echo "RESPONDER_TOKEN=$(openssl rand -hex 24)" >> .env
+    printf '\nRESPONDER_TOKEN=%s\n' "$(openssl rand -hex 24)" >> .env
 
 Copier la clé publique et `infra/target/responder/` sur target, puis lancer `sudo ./installer.sh responder_ed25519.pub`.
 Copier `response/responder/` vers `~/siem/responder/`, puis lancer `docker compose up -d --build` sur siem.
