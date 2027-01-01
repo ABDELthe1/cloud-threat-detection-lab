@@ -26,10 +26,11 @@ transformations:
     value: '{job="journal", syslog_id="systemd"}'
     rule_conditions:
       - {type: logsource, product: linux, service: syslog}
+  # unit est pose par systemd : "logger -t falco" ne peut pas imiter Falco
   - id: falco
     type: set_custom_attribute
     attribute: logsource_loki_selection
-    value: '{job="journal", syslog_id="falco"}'
+    value: '{job="journal", syslog_id="falco", unit="falco-modern-bpf.service"}'
     rule_conditions:
       - {type: logsource, product: falco, service: falco}
   - id: k3s

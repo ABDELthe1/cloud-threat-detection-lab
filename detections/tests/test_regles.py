@@ -31,7 +31,7 @@ def audit(verbe, ressource, code, utilisateur="system:admin", **ref):
 
 
 SSH, SUDO = journal(unit="ssh.service"), journal(syslog_id="sudo")
-AUTH, SYSTEMD, FALCO = journal(syslog_id="useradd"), journal(syslog_id="systemd"), journal(syslog_id="falco")
+AUTH, SYSTEMD, FALCO = journal(syslog_id="useradd"), journal(syslog_id="systemd"), journal(syslog_id="falco", unit="falco-modern-bpf.service")
 K3S = {"job": "k3s-audit", "host": "target"}
 INVALIDE = "Invalid user x from 192.0.2.1 port 1"
 # regle : (labels, lignes qui declenchent, lignes qui ne declenchent pas)

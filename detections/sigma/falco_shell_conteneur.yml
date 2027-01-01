@@ -16,6 +16,7 @@ detection:
     condition: selection
 fields:
     - host
+    - output_fields.k8s.ns.name
     - output_fields.k8s.pod.name
 falsepositives:
     - Depannage par un administrateur

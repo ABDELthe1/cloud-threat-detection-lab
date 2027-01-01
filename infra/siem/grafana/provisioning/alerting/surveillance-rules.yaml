@@ -1,0 +1,39 @@
+# Alerte "plus aucun journal" : ecrite a la main, car Sigma decrit un evenement
+# present, pas une absence. Couvre l'arret d'Alloy, qui transmet les journaux.
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: surveillance
+    folder: Detection
+    interval: 1m
+    rules:
+      - uid: collecte-muette
+        title: Plus aucun journal recu
+        condition: C
+        # 5 min sans journal, puis 3 min de confirmation : laisse a target le temps de demarrer
+        for: 3m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: high
+          mitre: T1685
+          source: surveillance
+        annotations:
+          summary: La machine target n'envoie plus de journaux (Alloy arrete, VM eteinte ou reseau coupe)
+        data:
+          - refId: A
+            relativeTimeRange: {from: 300, to: 0}
+            datasourceUid: loki
+            model:
+              refId: A
+              editorMode: code
+              queryType: instant
+              expr: absent_over_time({job="journal", host="target"}[5m])
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: {type: gt, params: [0]}

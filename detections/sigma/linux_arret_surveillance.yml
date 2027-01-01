@@ -5,8 +5,8 @@ description: Falco, Alloy ou auditd a ete arrete
 author: Amine Touil, Abdellah Darkaoui
 date: 2026-12-28
 tags:
-    - attack.defense-evasion
-    - attack.t1562.001
+    - attack.defense-impairment
+    - attack.t1685
 logsource:
     product: linux
     service: syslog

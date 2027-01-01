@@ -29,7 +29,7 @@ groups:
         refId: A
         editorMode: code
         queryType: instant
-        expr: sum by (host, rule, output_fields_k8s_pod_name) (count_over_time({job="journal", syslog_id="falco"} | json | (priority=~`(?i)^Emergency$` or priority=~`(?i)^Alert$` or priority=~`(?i)^Critical$` or priority=~`(?i)^Error$` or priority=~`(?i)^Warning$`) and rule!~`(?i)^Read\ sensitive\ file.*` | line_format "{{.host}} {{.rule}} {{.output_fields_k8s_pod_name}}" [5m])) > 0
+        expr: sum by (host, rule, output_fields_k8s_pod_name) (count_over_time({job="journal", syslog_id="falco", unit="falco-modern-bpf.service"} | json | (priority=~`(?i)^Emergency$` or priority=~`(?i)^Alert$` or priority=~`(?i)^Critical$` or priority=~`(?i)^Error$` or priority=~`(?i)^Warning$`) and rule!~`(?i)^Read\ sensitive\ file.*` | line_format "{{.host}} {{.rule}} {{.output_fields_k8s_pod_name}}" [5m])) > 0
     - refId: C
       datasourceUid: __expr__
       model:
@@ -64,7 +64,7 @@ groups:
         refId: A
         editorMode: code
         queryType: instant
-        expr: sum by (host, output_fields_k8s_pod_name, output_fields_proc_name) (count_over_time({job="journal", syslog_id="falco"} | json | rule=~`(?i)^Read\ sensitive\ file.*` | line_format "{{.host}} {{.output_fields_k8s_pod_name}} {{.output_fields_proc_name}}" [5m])) > 0
+        expr: sum by (host, output_fields_k8s_pod_name, output_fields_proc_name) (count_over_time({job="journal", syslog_id="falco", unit="falco-modern-bpf.service"} | json | rule=~`(?i)^Read\ sensitive\ file.*` | line_format "{{.host}} {{.output_fields_k8s_pod_name}} {{.output_fields_proc_name}}" [5m])) > 0
     - refId: C
       datasourceUid: __expr__
       model:
@@ -99,7 +99,7 @@ groups:
         refId: A
         editorMode: code
         queryType: instant
-        expr: sum by (host, output_fields_k8s_pod_name) (count_over_time({job="journal", syslog_id="falco"} | json | rule=~`(?i)^Terminal\ shell\ in\ container$` | line_format "{{.host}} {{.output_fields_k8s_pod_name}}" [5m])) > 0
+        expr: sum by (host, output_fields_k8s_ns_name, output_fields_k8s_pod_name) (count_over_time({job="journal", syslog_id="falco", unit="falco-modern-bpf.service"} | json | rule=~`(?i)^Terminal\ shell\ in\ container$` | line_format "{{.host}} {{.output_fields_k8s_ns_name}} {{.output_fields_k8s_pod_name}}" [5m])) > 0
     - refId: C
       datasourceUid: __expr__
       model:
@@ -259,7 +259,7 @@ groups:
     execErrState: Error
     labels:
       severity: high
-      mitre: T1562.001
+      mitre: T1685
       source: sigma
     annotations:
       summary: Falco, Alloy ou auditd a ete arrete

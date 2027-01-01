@@ -12,7 +12,7 @@ Fichier genere : `infra/siem/grafana/provisioning/alerting/sigma-rules.yaml` (ne
 | `k8s_exec_pod.yml` : Commande executee dans un pod | medium | T1609 |
 | `k8s_lecture_secrets.yml` : Lecture de secrets Kubernetes | high | T1552.007 |
 | `k8s_refus_repetes.yml` : Refus d'acces Kubernetes repetes | medium | T1613 |
-| `linux_arret_surveillance.yml` : Arret d'un outil de surveillance | high | T1562.001 |
+| `linux_arret_surveillance.yml` : Arret d'un outil de surveillance | high | T1685 |
 | `linux_creation_compte.yml` : Creation d'un compte local | high | T1136.001 |
 | `linux_sudo_refuse.yml` : Usage refuse de sudo | medium | T1548.003 |
 | `ssh_force_brute.yml` : Force brute SSH | high | T1110 |
@@ -27,3 +27,8 @@ Avec `LOKI_URL=http://localhost:3100` (Loki de test), les tests rejouent aussi d
 chaque regle doit se declencher sur l'attaque et rester muette sur l'activite normale.
 
 `fields` sert de regroupement : chaque valeur differente produit une alerte separee.
+
+## Alerte de collecte
+
+`infra/siem/grafana/provisioning/alerting/surveillance-rules.yaml` : alerte si `target` n'envoie plus aucun journal.
+Elle est ecrite a la main, car Sigma decrit un evenement present et non une absence d'evenements.

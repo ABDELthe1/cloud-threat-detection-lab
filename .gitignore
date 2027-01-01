@@ -33,3 +33,8 @@ docs/
 # Python
 __pycache__/
 .venv/
+.coverage
+.ruff_cache/
+
+# Preuves d'incidents (restent sur siem)
+incidents/
